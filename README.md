@@ -11,6 +11,7 @@
 *   `timing.py`: 定义操作的延迟配置（如点击后等待时间）。
 *   `apps.py`: 应用名称到包名的映射配置。
 *   `__init__.py`: 导出主要接口，方便统一调用。
+*   `pipeline.py`: 视觉优先编排（先视觉识别元素与坐标，再交给语言模型生成动作计划）。
 
 ## 前置要求
 
@@ -131,3 +132,50 @@ class DeviceTimingConfig:
 2.  **找不到设备**：
     *   检查 USB 连接，运行 `adb devices` 查看系统是否识别。
     *   如果是 WiFi 连接，确保手机和电脑在同一局域网。
+
+
+## 视觉优先流程（先视觉，后语言）
+
+如果你希望“先让视觉模型识别页面元素和坐标，再把结构化结果发给语言模型处理”，可以使用 `pipeline.py`：
+
+```python
+from pipeline import (
+    UIElement,
+    VisionAnalysis,
+    LLMActionPlan,
+    VisionFirstAutomationPipeline,
+)
+
+
+def my_vision_model(screenshot):
+    # 这里接入你的视觉模型，输出元素+坐标
+    elements = [
+        UIElement(element_id="btn_checkout", label="去结算", bbox=(820, 2080, 1030, 2160), confidence=0.98),
+        UIElement(element_id="input_search", label="搜索框", bbox=(80, 160, 1000, 250), confidence=0.95),
+    ]
+    return VisionAnalysis(
+        screen_width=screenshot.width,
+        screen_height=screenshot.height,
+        elements=elements,
+    )
+
+
+def my_language_model(vision, task):
+    # 这里接入你的语言模型，根据视觉结果决定动作
+    actions = [
+        {"action": "tap", "target_element_id": "btn_checkout", "x": 925, "y": 2120},
+    ]
+    return LLMActionPlan(goal=task, actions=actions, reasoning="识别到去结算按钮后点击")
+
+
+pipeline = VisionFirstAutomationPipeline(
+    vision_model=my_vision_model,
+    language_model=my_language_model,
+)
+
+result = pipeline.run(task="点击去结算")
+print(result.vision.elements)
+print(result.plan.actions)
+```
+
+这样你的自动化链路会稳定保持为：`截图 -> 视觉识别 -> LLM决策`。
