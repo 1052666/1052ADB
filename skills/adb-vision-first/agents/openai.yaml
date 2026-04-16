@@ -1,0 +1,4 @@
+interface:
+  display_name: "ADB Vision First"
+  short_description: "Build vision-first Android automation flow before LLM planning"
+  default_prompt: "Use this skill to implement screenshot -> vision detection -> LLM planning for ADB automation projects."
