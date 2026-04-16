@@ -24,6 +24,13 @@ from input import (
     type_text,
 )
 from screenshot import get_screenshot
+from pipeline import (
+    LLMActionPlan,
+    PipelineResult,
+    UIElement,
+    VisionAnalysis,
+    VisionFirstAutomationPipeline,
+)
 
 __all__ = [
     # Screenshot
@@ -48,4 +55,10 @@ __all__ = [
     "ConnectionType",
     "quick_connect",
     "list_devices",
+    # Vision-first pipeline
+    "UIElement",
+    "VisionAnalysis",
+    "LLMActionPlan",
+    "PipelineResult",
+    "VisionFirstAutomationPipeline",
 ]
